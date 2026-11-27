@@ -1,0 +1,6 @@
+torch
+transformers<5
+accelerate
+vllm
+sentence-transformers
+datasets

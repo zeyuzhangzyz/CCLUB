@@ -1,0 +1,15 @@
+# Synthetic problem (see cclub/data.py): 100 query clusters in 10 reward groups, d = 20, noise 0.1.
+data: {synthetic: true, noise: 0.1}
+protocol:
+  w: 0.5
+  n_test: 500
+  arm_pool: {rule: all}
+  prototypes: {n: 100}
+run: {rounds: 10000, checkpoint_every: 1000, seeds: [0, 1, 2], reference: CCLUB (neighbors)}
+policies:
+  Random: {type: random}
+  Prototype Greedy: {type: greedy, granularity: prototype, epsilon: 0.1}
+  Global LinUCB: {type: linucb, granularity: global, beta: 1.0}
+  Prototype LinUCB: {type: linucb, granularity: prototype, beta: 1.0}
+  CCLUB (neighbors): {type: cclub, beta: 1.0, radius: sclub, pooling: neighbors}
+  CCLUB: {type: cclub, beta: 1.0, radius: sclub}

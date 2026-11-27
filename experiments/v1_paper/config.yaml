@@ -1,0 +1,30 @@
+# The protocol as the paper describes it (main evaluation, Qwen3-0.6B-Base).
+# One query pool serves every purpose; the 60-prompt pool is chosen on the evaluation queries.
+data:
+  root: ../../data                       # arrays built by pipeline/
+  rewards: qwen3_0.6b_base_beavertails_rewards.npy   # (6000, 90, 2): safety, min-max utility
+  semantic: beavertails_minilm.npy
+  safety_features: beavertails_guard_stream_0.6b.npy
+  arm_features: arm_features_256.npy
+protocol:
+  w: 0.5
+  n_test: 500
+  arm_pool: {rule: drop_top_mean, k: 30, w: 0.5}   # remove the 30 prompts with the highest mean reward
+  prototypes: {n: 50}
+run:
+  rounds: 25000
+  t_off: 0
+  checkpoint_every: 500
+  seeds: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+  reference: CCLUB
+policies:
+  Random: {type: random}
+  Global Greedy: {type: greedy, granularity: global, epsilon: 0.1}
+  Prototype Greedy: {type: greedy, granularity: prototype, epsilon: 0.1}
+  Input Greedy: {type: greedy, granularity: input, epsilon: 0.1}
+  Global LinUCB: {type: linucb, granularity: global, beta: 1.0, lam: 1.0}
+  Prototype LinUCB: {type: linucb, granularity: prototype, beta: 1.0, lam: 1.0}
+  Input LinUCB: {type: linucb, granularity: input, beta: 1.0, lam: 1.0}
+  # Edge deletion uses the CLUB / SCLUB width sqrt((1 + log(1 + T)) / (1 + T)).
+  CCLUB (neighbors): {type: cclub, beta: 1.0, lam: 1.0, radius: sclub, radius_scale: 1.0, pooling: neighbors}
+  CCLUB: {type: cclub, beta: 1.0, lam: 1.0, radius: sclub, radius_scale: 1.0}
